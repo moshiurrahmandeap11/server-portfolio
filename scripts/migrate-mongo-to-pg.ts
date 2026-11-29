@@ -6,3 +6,5 @@ import { prisma } from "../src/app/lib/prisma.js";
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 // Step 1: blog migration placeholder
 
+// Step 2: contact migration placeholder
+
