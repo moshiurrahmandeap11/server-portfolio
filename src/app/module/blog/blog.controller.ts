@@ -7,8 +7,9 @@ import { blogService } from "./blog.service.js";
 const getAllBlogs = catchAsync(async (req, res) => {
   const page = Number(req.query.page) || 1;
   const limit = Number(req.query.limit) || 10;
+  const summary = req.query.summary === "true";
 
-  const { result, cached } = await blogService.getAllBlogs(page, limit);
+  const { result, cached } = await blogService.getAllBlogs(page, limit, summary);
 
   sendResponse(res, {
     httpStatusCode: status.OK,

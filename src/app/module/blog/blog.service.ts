@@ -22,17 +22,24 @@ const BLOGS_LIST_CACHE_PREFIX = "blogs:list";
 const BLOG_DETAIL_CACHE_PREFIX = "blogs:detail";
 const DEFAULT_CACHE_TTL = 300;
 
-const mapBlog = (blog: Blog): IBlog => ({
+const computeReadTime = (content: string): number => {
+  const text = content.replace(/<[^>]*>/g, "");
+  const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
+  return Math.max(1, Math.ceil(wordCount / 200));
+};
+
+const mapBlog = (blog: Blog, includeContent = true): IBlog => ({
   id: blog.id,
   _id: blog.id,
   title: blog.title,
-  content: blog.content,
+  content: includeContent ? blog.content : "",
   author: blog.author,
   description: blog.description,
   thumbnail: (blog.thumbnail as unknown as IMediaAsset | null) ?? null,
   media: (blog.media as unknown as IMediaAsset | null) ?? null,
   views: blog.views,
   likes: blog.likes,
+  readTime: computeReadTime(blog.content),
   createdAt: blog.createdAt,
   updatedAt: blog.updatedAt,
 });
@@ -56,12 +63,13 @@ const destroyCloudinaryAsset = async (asset: IMediaAsset | null | undefined) => 
 export const blogService = {
   async getAllBlogs(
     page = 1,
-    limit = 10
+    limit = 10,
+    summary = false
   ): Promise<{ result: IPaginatedBlogs; cached: boolean }> {
     const safePage = Math.max(1, page);
     const safeLimit = Math.max(1, Math.min(50, limit));
     const skip = (safePage - 1) * safeLimit;
-    const cacheKey = `${BLOGS_LIST_CACHE_PREFIX}:page:${safePage}:limit:${safeLimit}`;
+    const cacheKey = `${BLOGS_LIST_CACHE_PREFIX}:page:${safePage}:limit:${safeLimit}:summary:${summary}`;
 
     const cached = await getCache<IPaginatedBlogs>(cacheKey);
     if (cached) {
@@ -78,7 +86,7 @@ export const blogService = {
     ]);
 
     const responseData: IPaginatedBlogs = {
-      data: blogs.map(mapBlog),
+      data: blogs.map((b) => mapBlog(b, !summary)),
       pagination: {
         currentPage: safePage,
         totalPages: Math.ceil(total / safeLimit),

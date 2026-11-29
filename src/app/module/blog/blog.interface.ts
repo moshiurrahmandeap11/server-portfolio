@@ -15,6 +15,7 @@ export interface IBlog {
   media: IMediaAsset | null;
   views: number;
   likes: number;
+  readTime?: number;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -2,31 +2,38 @@ import { Redis } from "ioredis";
 import { env } from "./env.js";
 
 let redis: Redis | null = null;
+let redisReady = false;
+let initAttempted = false;
 
 export function getRedisClient(): Redis | null {
-  if (redis) return redis;
   if (!env.REDIS_URL) {
-    console.warn("REDIS_URL not set. Redis caching is disabled.");
     return null;
   }
-  try {
-    redis = new Redis(env.REDIS_URL, {
-      maxRetriesPerRequest: 3,
-      enableReadyCheck: true,
-      lazyConnect: true,
-    });
-    redis.on("error", (err) => {
-      console.error("Redis error:", err.message);
-    });
-    redis.on("connect", () => {
-      console.log("Redis connected successfully");
-    });
-    return redis;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("Failed to connect to Redis:", message);
-    return null;
+  if (!initAttempted) {
+    initAttempted = true;
+    try {
+      redis = new Redis(env.REDIS_URL, {
+        maxRetriesPerRequest: 0,
+        enableOfflineQueue: false,
+        connectTimeout: 500,
+        retryStrategy: () => null,
+      });
+      redis.on("ready", () => {
+        redisReady = true;
+        console.log("Redis connected successfully");
+      });
+      redis.on("error", () => {
+        redisReady = false;
+      });
+      redis.on("close", () => {
+        redisReady = false;
+      });
+    } catch {
+      redisReady = false;
+      redis = null;
+    }
   }
+  return redisReady ? redis : null;
 }
 
 export async function getCache<T>(key: string): Promise<T | null> {
@@ -46,9 +53,8 @@ export async function setCache<T>(key: string, value: T, ttlSeconds = 300): Prom
   if (!client) return;
   try {
     await client.setex(key, ttlSeconds, JSON.stringify(value));
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("Redis setCache error:", message);
+  } catch {
+    // Ignore cache write errors
   }
 }
 
@@ -57,9 +63,8 @@ export async function deleteCache(key: string): Promise<void> {
   if (!client) return;
   try {
     await client.del(key);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("Redis deleteCache error:", message);
+  } catch {
+    // Ignore cache delete errors
   }
 }
 
@@ -71,8 +76,7 @@ export async function deleteCachePattern(pattern: string): Promise<void> {
     if (keys.length > 0) {
       await client.del(...keys);
     }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("Redis deleteCachePattern error:", message);
+  } catch {
+    // Ignore cache pattern delete errors
   }
 }
