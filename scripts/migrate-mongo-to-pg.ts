@@ -10,3 +10,5 @@ dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 // Step 3: profile migration placeholder
 
+// Step 4: project migration placeholder
+
