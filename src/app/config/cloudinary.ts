@@ -114,11 +114,12 @@ const upload = multer({
       return;
     }
 
-    if (allowedImageTypes.includes(file.mimetype) || allowedVideoTypes.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error("Invalid file type. Only images and videos are allowed!"));
+    if (!isImage && !isVideo && contentLength > 25 * 1024 * 1024) {
+      cb(new Error("Document file size must be less than 25MB!"));
+      return;
     }
+
+    cb(null, true);
   },
 });
 
