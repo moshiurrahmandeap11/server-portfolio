@@ -1,95 +1,85 @@
+import { Contact } from "@prisma/client";
 import status from "http-status";
-import { ObjectId } from "mongodb";
-import { getDB } from "../../config/db.js";
 import { sendAutoReplyEmail, sendNotificationEmail } from "../../config/email.js";
 import AppError from "../../errorHelpers/AppError.js";
+import { prisma } from "../../lib/prisma.js";
 import {
   IContact,
   ICreateContactPayload,
   IUpdateContactPayload,
 } from "./contact.interface.js";
 
-const COLLECTION = "contacts";
-
-const assertValidId = (id: string): ObjectId => {
-  if (!ObjectId.isValid(id)) {
-    throw new AppError(status.BAD_REQUEST, "Invalid contact ID format");
-  }
-  return new ObjectId(id);
-};
+const mapContact = (contact: Contact): IContact => ({
+  id: contact.id,
+  _id: contact.id,
+  name: contact.name,
+  email: contact.email,
+  message: contact.message,
+  isRead: contact.isRead,
+  createdAt: contact.createdAt,
+  updatedAt: contact.updatedAt,
+});
 
 export const contactService = {
   async getAllContacts(): Promise<IContact[]> {
-    const db = getDB();
-    return db.collection<IContact>(COLLECTION).find({}).sort({ createdAt: -1 }).toArray();
+    const contacts = await prisma.contact.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+    return contacts.map(mapContact);
   },
 
   async getContactById(id: string): Promise<IContact> {
-    const objectId = assertValidId(id);
-    const db = getDB();
-    const contact = await db.collection<IContact>(COLLECTION).findOne({ _id: objectId });
-
+    const contact = await prisma.contact.findUnique({ where: { id } });
     if (!contact) {
       throw new AppError(status.NOT_FOUND, "Contact not found");
     }
-
-    return contact;
+    return mapContact(contact);
   },
 
   async createContact(payload: ICreateContactPayload) {
-    const db = getDB();
-    const newContact: IContact = {
-      name: payload.name.trim(),
-      email: payload.email.toLowerCase().trim(),
-      message: payload.message.trim(),
-      isRead: false,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+    const created = await prisma.contact.create({
+      data: {
+        name: payload.name.trim(),
+        email: payload.email.toLowerCase().trim(),
+        message: payload.message.trim(),
+      },
+    });
 
-    const result = await db.collection<IContact>(COLLECTION).insertOne(newContact);
-
-    // Fire-and-forget emails to avoid delaying HTTP response
-    sendAutoReplyEmail(newContact.email, newContact.name, newContact.message)
+    sendAutoReplyEmail(created.email, created.name, created.message)
       .then(() => console.log("Auto-reply sent successfully"))
       .catch((err) => console.error("Failed to send auto-reply:", err));
 
     sendNotificationEmail({
-      name: newContact.name,
-      email: newContact.email,
-      message: newContact.message,
-      createdAt: newContact.createdAt,
+      name: created.name,
+      email: created.email,
+      message: created.message,
+      createdAt: created.createdAt,
     })
       .then(() => console.log("Notification sent successfully"))
       .catch((err) => console.error("Failed to send notification:", err));
 
     return {
-      id: result.insertedId,
-      name: newContact.name,
-      email: newContact.email,
-      message: newContact.message,
-      createdAt: newContact.createdAt,
+      id: created.id,
+      _id: created.id,
+      name: created.name,
+      email: created.email,
+      message: created.message,
+      createdAt: created.createdAt,
     };
   },
 
   async updateContact(id: string, payload: IUpdateContactPayload): Promise<void> {
-    const objectId = assertValidId(id);
-    const db = getDB();
-
-    const updateData: Partial<IContact> = {
-      updatedAt: new Date(),
-    };
-    if (payload.isRead !== undefined) {
-      updateData.isRead = payload.isRead;
-    }
-
-    const result = await db
-      .collection<IContact>(COLLECTION)
-      .updateOne({ _id: objectId }, { $set: updateData });
-
-    if (result.matchedCount === 0) {
+    const existing = await prisma.contact.findUnique({ where: { id } });
+    if (!existing) {
       throw new AppError(status.NOT_FOUND, "Contact not found");
     }
+
+    await prisma.contact.update({
+      where: { id },
+      data: {
+        ...(payload.isRead !== undefined ? { isRead: payload.isRead } : {}),
+      },
+    });
   },
 
   async markAsRead(id: string): Promise<void> {
@@ -97,15 +87,11 @@ export const contactService = {
   },
 
   async deleteContact(id: string): Promise<void> {
-    const objectId = assertValidId(id);
-    const db = getDB();
-
-    const result = await db
-      .collection<IContact>(COLLECTION)
-      .deleteOne({ _id: objectId });
-
-    if (result.deletedCount === 0) {
+    const existing = await prisma.contact.findUnique({ where: { id } });
+    if (!existing) {
       throw new AppError(status.NOT_FOUND, "Contact not found");
     }
+
+    await prisma.contact.delete({ where: { id } });
   },
 };
