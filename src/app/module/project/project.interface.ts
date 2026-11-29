@@ -1,5 +1,3 @@
-import { ObjectId } from "mongodb";
-
 export interface IProjectLink {
   name: string;
   url: string;
@@ -12,8 +10,8 @@ export interface IProjectThumbnail {
 }
 
 export interface IProject {
-  _id?: ObjectId;
-  id?: number;
+  id: string;
+  _id: string;
   title: string;
   slug: string;
   short_description: string;
