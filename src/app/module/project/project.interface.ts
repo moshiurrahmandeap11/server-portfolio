@@ -30,7 +30,9 @@ export interface IProject {
   learnings: string[];
   links: IProjectLink[];
   screenshots: string[];
-  thumbnail: IProjectThumbnail | null;
+  thumbnail: IProjectMedia | null;
+  video: IProjectMedia | null;
+  files: IProjectDocAsset[];
   order: number;
   createdAt: Date;
   updatedAt: Date;
