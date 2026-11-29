@@ -180,6 +180,27 @@ export const projectService = {
       } as unknown as Prisma.InputJsonValue;
     }
 
+    const videoFile = files?.video?.[0];
+    if (videoFile) {
+      if (existingMapped.video?.publicId) {
+        await cloudinary.uploader.destroy(existingMapped.video.publicId, {
+          resource_type: "video",
+        });
+      }
+      data.video = {
+        url: videoFile.path,
+        publicId: videoFile.filename,
+        mediaType: "video",
+      } as unknown as Prisma.InputJsonValue;
+    }
+
+    if (files?.files?.length) {
+      data.files = [
+        ...existingMapped.files,
+        ...toDocAssets(files.files),
+      ] as unknown as Prisma.InputJsonValue;
+    }
+
     const updated = await prisma.project.update({
       where: { slug },
       data,
