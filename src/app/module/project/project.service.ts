@@ -96,6 +96,10 @@ export const projectService = {
     }
 
     const thumbnailFile = files?.thumbnail?.[0];
+    const videoFile = files?.video?.[0];
+    const uploadedScreenshots = (files?.screenshots ?? []).map((f) => f.path);
+    const allScreenshots = [...(payload.screenshots || []), ...uploadedScreenshots];
+
     const created = await prisma.project.create({
       data: {
         title: payload.title,
@@ -107,7 +111,7 @@ export const projectService = {
         challenges: payload.challenges,
         learnings: payload.learnings,
         links: payload.links as unknown as Prisma.InputJsonValue,
-        screenshots: payload.screenshots,
+        screenshots: allScreenshots,
         thumbnail: thumbnailFile
           ? ({
               url: thumbnailFile.path,
