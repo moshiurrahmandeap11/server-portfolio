@@ -4,6 +4,14 @@ export interface IMediaAsset {
   mediaType: "image" | "video";
 }
 
+export interface IDocAsset {
+  name: string;
+  url: string;
+  publicId: string;
+  mimeType: string;
+  size: number;
+}
+
 export interface IBlog {
   id: string;
   _id: string;
