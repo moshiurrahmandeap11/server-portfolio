@@ -1,7 +1,6 @@
-import { ObjectId } from "mongodb";
-
 export interface IContact {
-  _id?: ObjectId;
+  id: string;
+  _id: string;
   name: string;
   email: string;
   message: string;
