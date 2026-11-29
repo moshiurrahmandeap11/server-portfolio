@@ -1,0 +1,6 @@
+import "dotenv/config";
+import dns from "dns";
+import { MongoClient } from "mongodb";
+import { prisma } from "../src/app/lib/prisma.js";
+
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
