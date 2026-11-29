@@ -221,9 +221,21 @@ export const projectService = {
     }
 
     const existingMapped = mapProject(existing);
-    if (existingMapped.thumbnail?.publicId) {
-      await cloudinary.uploader.destroy(existingMapped.thumbnail.publicId);
-    }
+    await Promise.all([
+      existingMapped.thumbnail?.publicId
+        ? cloudinary.uploader.destroy(existingMapped.thumbnail.publicId)
+        : Promise.resolve(),
+      existingMapped.video?.publicId
+        ? cloudinary.uploader.destroy(existingMapped.video.publicId, {
+            resource_type: "video",
+          })
+        : Promise.resolve(),
+      ...existingMapped.files.map((f) =>
+        f.publicId
+          ? cloudinary.uploader.destroy(f.publicId, { resource_type: "raw" })
+          : Promise.resolve()
+      ),
+    ]);
 
     await prisma.project.delete({ where: { slug } });
 
