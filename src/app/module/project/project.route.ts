@@ -6,7 +6,12 @@ import { createProjectSchema, updateProjectSchema } from "./project.validation.j
 
 const router = Router();
 
-const projectUpload = upload.fields([{ name: "thumbnail", maxCount: 1 }]);
+const projectUpload = upload.fields([
+  { name: "thumbnail", maxCount: 1 },
+  { name: "screenshots", maxCount: 10 },
+  { name: "video", maxCount: 1 },
+  { name: "files", maxCount: 5 },
+]);
 
 router.get("/", projectController.getAllProjects);
 router.get("/:slug", projectController.getProjectBySlug);
