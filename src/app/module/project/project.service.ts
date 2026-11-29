@@ -159,8 +159,14 @@ export const projectService = {
     if (payload.learnings !== undefined) data.learnings = payload.learnings;
     if (payload.links !== undefined)
       data.links = payload.links as unknown as Prisma.InputJsonValue;
-    if (payload.screenshots !== undefined) data.screenshots = payload.screenshots;
     if (payload.order !== undefined) data.order = payload.order;
+
+    const uploadedScreenshots = (files?.screenshots ?? []).map((f) => f.path);
+    if (payload.screenshots !== undefined || uploadedScreenshots.length > 0) {
+      const baseScreenshots =
+        payload.screenshots !== undefined ? payload.screenshots : existing.screenshots;
+      data.screenshots = [...baseScreenshots, ...uploadedScreenshots];
+    }
 
     const thumbnailFile = files?.thumbnail?.[0];
     if (thumbnailFile) {
