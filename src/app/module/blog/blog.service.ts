@@ -13,6 +13,7 @@ import {
   IBlog,
   IBlogFiles,
   ICreateBlogPayload,
+  IDocAsset,
   IMediaAsset,
   IPaginatedBlogs,
   IUpdateBlogPayload,
@@ -37,12 +38,22 @@ const mapBlog = (blog: Blog, includeContent = true): IBlog => ({
   description: blog.description,
   thumbnail: (blog.thumbnail as unknown as IMediaAsset | null) ?? null,
   media: (blog.media as unknown as IMediaAsset | null) ?? null,
+  files: (blog.files as unknown as IDocAsset[]) ?? [],
   views: blog.views,
   likes: blog.likes,
   readTime: computeReadTime(blog.content),
   createdAt: blog.createdAt,
   updatedAt: blog.updatedAt,
 });
+
+const toDocAssets = (docFiles?: Express.Multer.File[]): IDocAsset[] =>
+  (docFiles ?? []).map((f) => ({
+    name: f.originalname,
+    url: f.path,
+    publicId: f.filename,
+    mimeType: f.mimetype,
+    size: f.size,
+  }));
 
 const toMediaAsset = (
   file: Express.Multer.File,
