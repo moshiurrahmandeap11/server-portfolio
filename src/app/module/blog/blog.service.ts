@@ -182,6 +182,7 @@ export const blogService = {
         media: mediaFile
           ? (toMediaAsset(mediaFile) as unknown as Prisma.InputJsonValue)
           : Prisma.JsonNull,
+        files: toDocAssets(files?.files) as unknown as Prisma.InputJsonValue,
       },
     });
 
