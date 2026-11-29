@@ -119,6 +119,14 @@ export const projectService = {
               mediaType: "image",
             } as unknown as Prisma.InputJsonValue)
           : Prisma.JsonNull,
+        video: videoFile
+          ? ({
+              url: videoFile.path,
+              publicId: videoFile.filename,
+              mediaType: "video",
+            } as unknown as Prisma.InputJsonValue)
+          : Prisma.JsonNull,
+        files: toDocAssets(files?.files) as unknown as Prisma.InputJsonValue,
         order: payload.order ?? 0,
       },
     });
