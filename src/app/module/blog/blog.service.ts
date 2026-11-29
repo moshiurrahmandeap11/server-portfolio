@@ -228,6 +228,11 @@ export const blogService = {
       data.media = toMediaAsset(mediaFile) as unknown as Prisma.InputJsonValue;
     }
 
+    if (files?.files?.length) {
+      const mergedDocs = [...existingMapped.files, ...toDocAssets(files.files)];
+      data.files = mergedDocs as unknown as Prisma.InputJsonValue;
+    }
+
     const updated = await prisma.blog.update({
       where: { id },
       data,
