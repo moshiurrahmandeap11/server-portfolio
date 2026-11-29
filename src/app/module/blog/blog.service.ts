@@ -259,6 +259,11 @@ export const blogService = {
     await Promise.all([
       destroyCloudinaryAsset(mapped.thumbnail),
       destroyCloudinaryAsset(mapped.media),
+      ...mapped.files.map((f) =>
+        f.publicId
+          ? cloudinary.uploader.destroy(f.publicId, { resource_type: "raw" })
+          : Promise.resolve()
+      ),
     ]);
 
     await prisma.blog.delete({ where: { id } });
