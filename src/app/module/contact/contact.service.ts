@@ -45,18 +45,23 @@ export const contactService = {
       },
     });
 
-    sendAutoReplyEmail(created.email, created.name, created.message)
-      .then(() => console.log("Auto-reply sent successfully"))
-      .catch((err) => console.error("Failed to send auto-reply:", err));
+    const emailTasks = [
+      sendAutoReplyEmail(created.email, created.name, created.message)
+        .then(() => console.log("Auto-reply sent successfully"))
+        .catch((err) => console.error("Failed to send auto-reply:", err)),
+      sendNotificationEmail({
+        name: created.name,
+        email: created.email,
+        message: created.message,
+        createdAt: created.createdAt,
+      })
+        .then(() => console.log("Notification sent successfully"))
+        .catch((err) => console.error("Failed to send notification:", err)),
+    ];
 
-    sendNotificationEmail({
-      name: created.name,
-      email: created.email,
-      message: created.message,
-      createdAt: created.createdAt,
-    })
-      .then(() => console.log("Notification sent successfully"))
-      .catch((err) => console.error("Failed to send notification:", err));
+    if (process.env.VERCEL) {
+      await Promise.allSettled(emailTasks);
+    }
 
     return {
       id: created.id,

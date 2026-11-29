@@ -30,9 +30,10 @@ const handleExit = async () => {
   }
 };
 
-process.on("SIGTERM", handleExit);
-process.on("SIGINT", handleExit);
-
-bootstrap();
+if (!process.env.VERCEL) {
+  process.on("SIGTERM", handleExit);
+  process.on("SIGINT", handleExit);
+  bootstrap();
+}
 
 export default app;
