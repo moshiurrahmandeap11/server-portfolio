@@ -1,7 +1,7 @@
 import { Server } from "http";
 import app from "./app.js";
-import { closeDB, connectDB } from "./app/config/db.js";
 import { env } from "./app/config/env.js";
+import { closeDB, connectDB } from "./app/lib/prisma.js";
 
 let server: Server;
 
