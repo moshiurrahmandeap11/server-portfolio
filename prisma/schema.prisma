@@ -18,7 +18,11 @@ model Blog {
   likes       Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([createdAt(sort: Desc)])
+  @@map("blogs")
 }
+
 model Contact {
   id        String   @id @default(cuid())
   name      String
@@ -27,6 +31,9 @@ model Contact {
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([createdAt(sort: Desc)])
+  @@map("contacts")
 }
 
 model Profile {
@@ -35,6 +42,8 @@ model Profile {
   resume         Json?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+
+  @@map("profiles")
 }
 
 model Project {
@@ -53,4 +62,7 @@ model Project {
   order            Int      @default(0)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+
+  @@index([order(sort: Asc)])
+  @@map("projects")
 }
