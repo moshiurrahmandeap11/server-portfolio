@@ -1,5 +1,3 @@
-import { ObjectId } from "mongodb";
-
 export interface IMediaAsset {
   url: string;
   publicId: string;
@@ -7,7 +5,8 @@ export interface IMediaAsset {
 }
 
 export interface IBlog {
-  _id?: ObjectId;
+  id: string;
+  _id: string;
   title: string;
   content: string;
   author: string;
