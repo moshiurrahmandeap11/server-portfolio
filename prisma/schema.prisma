@@ -36,3 +36,21 @@ model Profile {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
+
+model Project {
+  id               String   @id @default(cuid())
+  title            String
+  slug             String   @unique
+  shortDescription String   @map("short_description") @db.Text
+  description      String   @db.Text
+  techStack        String[]
+  features         String[]
+  challenges       String[]
+  learnings        String[]
+  links            Json     @default("[]")
+  screenshots      String[]
+  thumbnail        Json?
+  order            Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
