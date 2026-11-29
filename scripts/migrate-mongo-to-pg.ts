@@ -8,3 +8,5 @@ dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 // Step 2: contact migration placeholder
 
+// Step 3: profile migration placeholder
+
