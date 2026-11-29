@@ -12,9 +12,10 @@ import { prisma } from "../../lib/prisma.js";
 import {
   ICreateProjectPayload,
   IProject,
+  IProjectDocAsset,
   IProjectFiles,
   IProjectLink,
-  IProjectThumbnail,
+  IProjectMedia,
   IUpdateProjectPayload,
 } from "./project.interface.js";
 
@@ -35,11 +36,22 @@ const mapProject = (project: Project): IProject => ({
   learnings: project.learnings,
   links: (project.links as unknown as IProjectLink[]) ?? [],
   screenshots: project.screenshots,
-  thumbnail: (project.thumbnail as unknown as IProjectThumbnail | null) ?? null,
+  thumbnail: (project.thumbnail as unknown as IProjectMedia | null) ?? null,
+  video: (project.video as unknown as IProjectMedia | null) ?? null,
+  files: (project.files as unknown as IProjectDocAsset[]) ?? [],
   order: project.order,
   createdAt: project.createdAt,
   updatedAt: project.updatedAt,
 });
+
+const toDocAssets = (docFiles?: Express.Multer.File[]): IProjectDocAsset[] =>
+  (docFiles ?? []).map((f) => ({
+    name: f.originalname,
+    url: f.path,
+    publicId: f.filename,
+    mimeType: f.mimetype,
+    size: f.size,
+  }));
 
 export const projectService = {
   async getAllProjects(): Promise<IProject[]> {
