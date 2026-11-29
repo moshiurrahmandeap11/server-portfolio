@@ -12,3 +12,5 @@ dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 // Step 4: project migration placeholder
 
+// Step 5: cleanup connections
+
