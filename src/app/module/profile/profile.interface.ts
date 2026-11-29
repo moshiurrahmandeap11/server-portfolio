@@ -1,5 +1,3 @@
-import { ObjectId } from "mongodb";
-
 export interface IProfilePicture {
   url: string;
   publicId: string;
@@ -12,7 +10,8 @@ export interface IResume {
 }
 
 export interface IProfile {
-  _id?: ObjectId;
+  id: string;
+  _id: string;
   profilePicture: IProfilePicture | null;
   resume: IResume | null;
   createdAt: Date;
