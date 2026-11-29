@@ -21,6 +21,7 @@ export interface IBlog {
   description: string;
   thumbnail: IMediaAsset | null;
   media: IMediaAsset | null;
+  files: IDocAsset[];
   views: number;
   likes: number;
   readTime?: number;
@@ -45,6 +46,7 @@ export interface IUpdateBlogPayload {
 export interface IBlogFiles {
   thumbnail?: Express.Multer.File[];
   media?: Express.Multer.File[];
+  files?: Express.Multer.File[];
 }
 
 export interface IPaginatedBlogs {
