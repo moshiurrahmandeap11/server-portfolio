@@ -56,4 +56,7 @@ export type IUpdateProjectPayload = Partial<ICreateProjectPayload>;
 
 export interface IProjectFiles {
   thumbnail?: Express.Multer.File[];
+  screenshots?: Express.Multer.File[];
+  video?: Express.Multer.File[];
+  files?: Express.Multer.File[];
 }
