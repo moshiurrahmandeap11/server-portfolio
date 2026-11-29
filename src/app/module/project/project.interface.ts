@@ -3,10 +3,18 @@ export interface IProjectLink {
   url: string;
 }
 
-export interface IProjectThumbnail {
+export interface IProjectMedia {
   url: string;
   publicId: string;
-  mediaType: "image";
+  mediaType: "image" | "video";
+}
+
+export interface IProjectDocAsset {
+  name: string;
+  url: string;
+  publicId: string;
+  mimeType: string;
+  size: number;
 }
 
 export interface IProject {
