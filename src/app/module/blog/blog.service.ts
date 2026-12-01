@@ -29,10 +29,29 @@ const computeReadTime = (content: string): number => {
   return Math.max(1, Math.ceil(wordCount / 200));
 };
 
+const slugify = (text: string): string =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const generateUniqueSlug = async (title: string): Promise<string> => {
+  const base = slugify(title) || `blog-${Date.now()}`;
+  let candidate = base;
+  let counter = 1;
+  while (await prisma.blog.findUnique({ where: { slug: candidate } })) {
+    candidate = `${base}-${counter++}`;
+  }
+  return candidate;
+};
+
 const mapBlog = (blog: Blog, includeContent = true): IBlog => ({
   id: blog.id,
   _id: blog.id,
   title: blog.title,
+  slug: blog.slug ?? null,
   content: includeContent ? blog.content : "",
   author: blog.author,
   description: blog.description,
@@ -110,14 +129,18 @@ export const blogService = {
     return { result: responseData, cached: false };
   },
 
-  async getBlogById(id: string): Promise<IBlog> {
-    const existing = await prisma.blog.findUnique({ where: { id } });
+  async getBlogById(idOrSlug: string): Promise<IBlog> {
+    const existing = await prisma.blog.findFirst({
+      where: {
+        OR: [{ id: idOrSlug }, { slug: idOrSlug }],
+      },
+    });
     if (!existing) {
       throw new AppError(status.NOT_FOUND, "Blog not found");
     }
 
     const updated = await prisma.blog.update({
-      where: { id },
+      where: { id: existing.id },
       data: { views: { increment: 1 } },
     });
 
@@ -169,10 +192,12 @@ export const blogService = {
   ): Promise<IBlog> {
     const thumbnailFile = files?.thumbnail?.[0];
     const mediaFile = files?.media?.[0];
+    const slug = await generateUniqueSlug(payload.title);
 
     const created = await prisma.blog.create({
       data: {
         title: payload.title,
+        slug,
         content: payload.content,
         author: payload.author,
         description: payload.description || payload.content.substring(0, 150),

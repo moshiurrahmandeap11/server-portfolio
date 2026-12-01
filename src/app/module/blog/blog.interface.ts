@@ -16,6 +16,7 @@ export interface IBlog {
   id: string;
   _id: string;
   title: string;
+  slug: string | null;
   content: string;
   author: string;
   description: string;

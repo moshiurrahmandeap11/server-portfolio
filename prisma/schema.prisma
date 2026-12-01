@@ -9,6 +9,7 @@ datasource db {
 model Blog {
   id          String   @id @default(cuid())
   title       String
+  slug        String?  @unique
   content     String   @db.Text
   author      String
   description String   @db.Text
