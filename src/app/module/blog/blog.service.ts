@@ -37,14 +37,20 @@ const slugify = (text: string): string =>
     .replace(/[\s_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-const generateUniqueSlug = async (title: string): Promise<string> => {
-  const base = slugify(title) || `blog-${Date.now()}`;
+const generateUniqueSlug = async (
+  titleOrSlug: string,
+  excludeId?: string
+): Promise<string> => {
+  const base = slugify(titleOrSlug) || `blog-${Date.now()}`;
   let candidate = base;
   let counter = 1;
-  while (await prisma.blog.findUnique({ where: { slug: candidate } })) {
+  while (true) {
+    const existing = await prisma.blog.findUnique({ where: { slug: candidate } });
+    if (!existing || existing.id === excludeId) {
+      return candidate;
+    }
     candidate = `${base}-${counter++}`;
   }
-  return candidate;
 };
 
 const mapBlog = (blog: Blog, includeContent = true): IBlog => ({
@@ -55,6 +61,12 @@ const mapBlog = (blog: Blog, includeContent = true): IBlog => ({
   content: includeContent ? blog.content : "",
   author: blog.author,
   description: blog.description,
+  metaTitle: blog.metaTitle ?? null,
+  metaDescription: blog.metaDescription ?? null,
+  focusKeyword: blog.focusKeyword ?? null,
+  secondaryKeywords: blog.secondaryKeywords ?? [],
+  category: blog.category ?? null,
+  tags: blog.tags ?? [],
   thumbnail: (blog.thumbnail as unknown as IMediaAsset | null) ?? null,
   media: (blog.media as unknown as IMediaAsset | null) ?? null,
   files: (blog.files as unknown as IDocAsset[]) ?? [],
@@ -192,7 +204,7 @@ export const blogService = {
   ): Promise<IBlog> {
     const thumbnailFile = files?.thumbnail?.[0];
     const mediaFile = files?.media?.[0];
-    const slug = await generateUniqueSlug(payload.title);
+    const slug = await generateUniqueSlug(payload.slug || payload.title);
 
     const created = await prisma.blog.create({
       data: {
@@ -201,6 +213,12 @@ export const blogService = {
         content: payload.content,
         author: payload.author,
         description: payload.description || payload.content.substring(0, 150),
+        metaTitle: payload.metaTitle || null,
+        metaDescription: payload.metaDescription || null,
+        focusKeyword: payload.focusKeyword || null,
+        secondaryKeywords: payload.secondaryKeywords ?? [],
+        category: payload.category || null,
+        tags: payload.tags ?? [],
         thumbnail: thumbnailFile
           ? (toMediaAsset(thumbnailFile, true) as unknown as Prisma.InputJsonValue)
           : Prisma.JsonNull,
@@ -231,14 +249,36 @@ export const blogService = {
 
     if (partial) {
       if (payload.title) data.title = payload.title;
+      if (payload.slug) data.slug = await generateUniqueSlug(payload.slug, id);
       if (payload.content) data.content = payload.content;
       if (payload.author) data.author = payload.author;
-      if (payload.description) data.description = payload.description;
+      if (payload.description !== undefined) data.description = payload.description;
+      if (payload.metaTitle !== undefined) data.metaTitle = payload.metaTitle || null;
+      if (payload.metaDescription !== undefined)
+        data.metaDescription = payload.metaDescription || null;
+      if (payload.focusKeyword !== undefined)
+        data.focusKeyword = payload.focusKeyword || null;
+      if (payload.secondaryKeywords !== undefined)
+        data.secondaryKeywords = payload.secondaryKeywords;
+      if (payload.category !== undefined) data.category = payload.category || null;
+      if (payload.tags !== undefined) data.tags = payload.tags;
     } else {
       data.title = payload.title || existing.title;
+      if (payload.slug) {
+        data.slug = await generateUniqueSlug(payload.slug, id);
+      }
       data.content = payload.content || existing.content;
       data.author = payload.author || existing.author;
       data.description = payload.description || existing.description;
+      if (payload.metaTitle !== undefined) data.metaTitle = payload.metaTitle || null;
+      if (payload.metaDescription !== undefined)
+        data.metaDescription = payload.metaDescription || null;
+      if (payload.focusKeyword !== undefined)
+        data.focusKeyword = payload.focusKeyword || null;
+      if (payload.secondaryKeywords !== undefined)
+        data.secondaryKeywords = payload.secondaryKeywords;
+      if (payload.category !== undefined) data.category = payload.category || null;
+      if (payload.tags !== undefined) data.tags = payload.tags;
     }
 
     const thumbnailFile = files?.thumbnail?.[0];

@@ -7,13 +7,19 @@ datasource db {
 }
 
 model Blog {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String?  @unique
-  content     String   @db.Text
-  author      String
-  description String   @db.Text
-  thumbnail   Json?
+  id                String   @id @default(cuid())
+  title             String
+  slug              String?  @unique
+  content           String   @db.Text
+  author            String
+  description       String   @db.Text
+  metaTitle         String?
+  metaDescription   String?  @db.Text
+  focusKeyword      String?
+  secondaryKeywords String[] @default([])
+  category          String?
+  tags              String[] @default([])
+  thumbnail         Json?
   media       Json?
   files       Json     @default("[]")
   views       Int      @default(0)

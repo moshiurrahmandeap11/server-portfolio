@@ -20,6 +20,12 @@ export interface IBlog {
   content: string;
   author: string;
   description: string;
+  metaTitle: string | null;
+  metaDescription: string | null;
+  focusKeyword: string | null;
+  secondaryKeywords: string[];
+  category: string | null;
+  tags: string[];
   thumbnail: IMediaAsset | null;
   media: IMediaAsset | null;
   files: IDocAsset[];
@@ -32,16 +38,30 @@ export interface IBlog {
 
 export interface ICreateBlogPayload {
   title: string;
+  slug?: string;
   content: string;
   author: string;
   description?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  focusKeyword?: string;
+  secondaryKeywords?: string[];
+  category?: string;
+  tags?: string[];
 }
 
 export interface IUpdateBlogPayload {
   title?: string;
+  slug?: string;
   content?: string;
   author?: string;
   description?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  focusKeyword?: string;
+  secondaryKeywords?: string[];
+  category?: string;
+  tags?: string[];
 }
 
 export interface IBlogFiles {
