@@ -28,6 +28,7 @@ const mapProject = (project: Project): IProject => ({
   _id: project.id,
   title: project.title,
   slug: project.slug,
+  seoTitle: project.seoTitle ?? null,
   short_description: project.shortDescription,
   description: project.description,
   techStack: project.techStack,
@@ -104,6 +105,7 @@ export const projectService = {
       data: {
         title: payload.title,
         slug: payload.slug,
+        seoTitle: payload.seoTitle ?? null,
         shortDescription: payload.short_description,
         description: payload.description,
         techStack: payload.techStack,
@@ -150,6 +152,7 @@ export const projectService = {
 
     if (payload.title !== undefined) data.title = payload.title;
     if (payload.slug !== undefined) data.slug = payload.slug;
+    if (payload.seoTitle !== undefined) data.seoTitle = payload.seoTitle;
     if (payload.short_description !== undefined)
       data.shortDescription = payload.short_description;
     if (payload.description !== undefined) data.description = payload.description;

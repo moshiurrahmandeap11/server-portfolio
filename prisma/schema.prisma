@@ -58,6 +58,7 @@ model Project {
   id               String   @id @default(cuid())
   title            String
   slug             String   @unique
+  seoTitle         String?  @map("seo_title")
   shortDescription String   @map("short_description") @db.Text
   description      String   @db.Text
   techStack        String[]
