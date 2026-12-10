@@ -23,6 +23,7 @@ export interface IProject {
   title: string;
   slug: string;
   seoTitle?: string | null;
+  seoKeywords?: string[];
   short_description: string;
   description: string;
   techStack: string[];
@@ -43,6 +44,7 @@ export interface ICreateProjectPayload {
   title: string;
   slug: string;
   seoTitle?: string | null;
+  seoKeywords?: string[];
   short_description: string;
   description: string;
   techStack: string[];

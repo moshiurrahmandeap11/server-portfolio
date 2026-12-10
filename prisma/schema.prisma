@@ -59,6 +59,7 @@ model Project {
   title            String
   slug             String   @unique
   seoTitle         String?  @map("seo_title")
+  seoKeywords      String[] @default([]) @map("seo_keywords")
   shortDescription String   @map("short_description") @db.Text
   description      String   @db.Text
   techStack        String[]

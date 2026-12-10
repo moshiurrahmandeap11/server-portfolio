@@ -29,6 +29,7 @@ const mapProject = (project: Project): IProject => ({
   title: project.title,
   slug: project.slug,
   seoTitle: project.seoTitle ?? null,
+  seoKeywords: project.seoKeywords ?? [],
   short_description: project.shortDescription,
   description: project.description,
   techStack: project.techStack,
@@ -106,13 +107,14 @@ export const projectService = {
         title: payload.title,
         slug: payload.slug,
         seoTitle: payload.seoTitle ?? null,
+        seoKeywords: payload.seoKeywords ?? [],
         shortDescription: payload.short_description,
         description: payload.description,
-        techStack: payload.techStack,
-        features: payload.features,
-        challenges: payload.challenges,
-        learnings: payload.learnings,
-        links: payload.links as unknown as Prisma.InputJsonValue,
+        techStack: payload.techStack ?? [],
+        features: payload.features ?? [],
+        challenges: payload.challenges ?? [],
+        learnings: payload.learnings ?? [],
+        links: (payload.links ?? []) as unknown as Prisma.InputJsonValue,
         screenshots: allScreenshots,
         thumbnail: thumbnailFile
           ? ({
@@ -153,6 +155,7 @@ export const projectService = {
     if (payload.title !== undefined) data.title = payload.title;
     if (payload.slug !== undefined) data.slug = payload.slug;
     if (payload.seoTitle !== undefined) data.seoTitle = payload.seoTitle;
+    if (payload.seoKeywords !== undefined) data.seoKeywords = payload.seoKeywords;
     if (payload.short_description !== undefined)
       data.shortDescription = payload.short_description;
     if (payload.description !== undefined) data.description = payload.description;
