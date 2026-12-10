@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { upload } from "../../config/cloudinary.js";
+import { strictLimiter } from "../../middleware/rateLimiter.js";
 import { validateRequest } from "../../middleware/validateRequest.js";
 import { blogController } from "./blog.controller.js";
 import {
@@ -18,8 +19,8 @@ const blogUpload = upload.fields([
 
 router.get("/", blogController.getAllBlogs);
 router.get("/:id", blogController.getBlogById);
-router.post("/:id/view", blogController.incrementView);
-router.post("/:id/like", validateRequest(likeBlogSchema), blogController.toggleLike);
+router.post("/:id/view", strictLimiter, blogController.incrementView);
+router.post("/:id/like", strictLimiter, validateRequest(likeBlogSchema), blogController.toggleLike);
 router.post("/", blogUpload, validateRequest(createBlogSchema), blogController.createBlog);
 router.put("/:id", blogUpload, validateRequest(updateBlogSchema), blogController.updateBlog);
 router.patch("/:id", blogUpload, validateRequest(updateBlogSchema), blogController.patchBlog);
