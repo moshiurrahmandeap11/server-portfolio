@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { upload } from "../../config/cloudinary.js";
+import { requireAdmin } from "../../middleware/auth.js";
 import { validateRequest } from "../../middleware/validateRequest.js";
 import { projectController } from "./project.controller.js";
 import { createProjectSchema, updateProjectSchema } from "./project.validation.js";
@@ -15,8 +16,8 @@ const projectUpload = upload.fields([
 
 router.get("/", projectController.getAllProjects);
 router.get("/:slug", projectController.getProjectBySlug);
-router.post("/", projectUpload, validateRequest(createProjectSchema), projectController.createProject);
-router.put("/:slug", projectUpload, validateRequest(updateProjectSchema), projectController.updateProject);
-router.delete("/:slug", projectController.deleteProject);
+router.post("/", requireAdmin, projectUpload, validateRequest(createProjectSchema), projectController.createProject);
+router.put("/:slug", requireAdmin, projectUpload, validateRequest(updateProjectSchema), projectController.updateProject);
+router.delete("/:slug", requireAdmin, projectController.deleteProject);
 
 export const projectRoutes = router;
