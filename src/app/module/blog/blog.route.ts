@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { upload } from "../../config/cloudinary.js";
+import { requireAdmin } from "../../middleware/auth.js";
 import { strictLimiter } from "../../middleware/rateLimiter.js";
 import { validateRequest } from "../../middleware/validateRequest.js";
 import { blogController } from "./blog.controller.js";
@@ -21,9 +22,9 @@ router.get("/", blogController.getAllBlogs);
 router.get("/:id", blogController.getBlogById);
 router.post("/:id/view", strictLimiter, blogController.incrementView);
 router.post("/:id/like", strictLimiter, validateRequest(likeBlogSchema), blogController.toggleLike);
-router.post("/", blogUpload, validateRequest(createBlogSchema), blogController.createBlog);
-router.put("/:id", blogUpload, validateRequest(updateBlogSchema), blogController.updateBlog);
-router.patch("/:id", blogUpload, validateRequest(updateBlogSchema), blogController.patchBlog);
-router.delete("/:id", blogController.deleteBlog);
+router.post("/", requireAdmin, blogUpload, validateRequest(createBlogSchema), blogController.createBlog);
+router.put("/:id", requireAdmin, blogUpload, validateRequest(updateBlogSchema), blogController.updateBlog);
+router.patch("/:id", requireAdmin, blogUpload, validateRequest(updateBlogSchema), blogController.patchBlog);
+router.delete("/:id", requireAdmin, blogController.deleteBlog);
 
 export const blogRoutes = router;
