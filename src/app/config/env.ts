@@ -17,6 +17,10 @@ const envSchema = z.object({
   PERSONAL_EMAIL: z.string().email().optional(),
   REDIS_URL: z.string().optional(),
   ALLOWED_ORIGINS: z.string().optional(),
+  JWT_SECRET: z.string().min(16).default("moshiur-portfolio-jwt-secret-change-me-2026"),
+  ADMIN_EMAIL: z.string().email().default("admin@moshiur.pro"),
+  ADMIN_PASSWORD: z.string().min(1).default("#moshiurrahaT5"),
+  ADMIN_PASSWORD_HASH: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
